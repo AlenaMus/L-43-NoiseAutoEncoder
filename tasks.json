@@ -1,0 +1,550 @@
+{
+  "project": "Progressive UNet Denoising Autoencoder",
+  "description": "Image denoising system using autoencoder architecture with multi-level noise training",
+  "version": "1.0",
+  "created": "2026-03-14",
+  "total_estimated_hours": 72,
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Initialize Project Structure",
+      "description": "Create project directory structure with all necessary folders (data, models, training_results, custom_predictions_result, src). Set up Python virtual environment and install base dependencies.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [],
+      "estimated_hours": 1,
+      "category": "setup",
+      "acceptance_criteria": [
+        "All folders exist as specified in PRD",
+        "Virtual environment can be activated",
+        "Python 3.8+ verified"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Create requirements.txt",
+      "description": "Define all Python dependencies with version pins: PyTorch, NumPy, Pillow, Matplotlib, Gradio, tqdm, PyYAML, seaborn.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [1],
+      "estimated_hours": 0.5,
+      "category": "setup",
+      "acceptance_criteria": [
+        "pip install -r requirements.txt succeeds",
+        "All core libraries importable"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Create Configuration Management",
+      "description": "Implement config.yaml with all hyperparameters (image size, batch size, learning rate, epochs, noise levels, paths). Create config loader in src/config.py.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [1],
+      "estimated_hours": 1,
+      "category": "setup",
+      "acceptance_criteria": [
+        "Config can be loaded programmatically",
+        "All paths and hyperparameters defined",
+        "Easy to modify without code changes"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Copy Oxford IIIT Pet Dataset",
+      "description": "Create script to copy dataset from C:\\AIDevelopmentCourse\\L-40\\L-39-CatsAndDogsNeuralNet\\data\\oxford-iiit-pet to local data/ folder. Verify data integrity.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [1],
+      "estimated_hours": 1,
+      "category": "data",
+      "acceptance_criteria": [
+        "All images copied successfully",
+        "No corrupted files",
+        "Cat and dog images identified"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Implement Dataset Class",
+      "description": "Create PyTorch Dataset class for loading images. Implement image loading, resizing to target dimensions (128x128), normalization to [0,1]. Handle equal cat/dog sampling.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [4],
+      "estimated_hours": 3,
+      "category": "data",
+      "acceptance_criteria": [
+        "Dataset returns normalized tensors in [0,1]",
+        "Images resized to target dimensions",
+        "Equal number of cat and dog samples",
+        "Can iterate through dataset"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Implement Train/Val Split",
+      "description": "Create 80/20 train/validation split maintaining equal cat/dog distribution. Implement DataLoader creation with batching and shuffling.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [5],
+      "estimated_hours": 2,
+      "category": "data",
+      "acceptance_criteria": [
+        "80/20 split achieved",
+        "No data leakage between sets",
+        "Equal cat/dog ratio in both sets",
+        "Batch size configurable from config"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Implement Noise Module",
+      "description": "Create noise.py module with Gaussian noise addition function. Support configurable noise levels (0.0-1.0). Ensure deterministic noise with seed control. Implement noise visualization utility.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [1],
+      "estimated_hours": 2,
+      "category": "data",
+      "acceptance_criteria": [
+        "Noise correctly added with specified level",
+        "Output clipped to [0,1]",
+        "Reproducible with same seed",
+        "Can visualize noisy vs clean images"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Test Noise at Multiple Levels",
+      "description": "Create test script to apply noise at levels [0.1, 0.3, 0.6, 1.0] to sample images. Visualize and verify noise appearance at each level.",
+      "priority": "medium",
+      "status": "pending",
+      "dependencies": [7],
+      "estimated_hours": 1,
+      "category": "data",
+      "acceptance_criteria": [
+        "Visible noise difference across levels",
+        "Noise appears Gaussian",
+        "Images remain in valid range"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Implement UNet Autoencoder Architecture",
+      "description": "Implement Progressive UNet-style denoising autoencoder in src/model.py. Include encoder (downsampling path with conv blocks), bottleneck, decoder (upsampling path), skip connections, BatchNorm, ReLU activations, and sigmoid output.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [3],
+      "estimated_hours": 5,
+      "category": "model",
+      "acceptance_criteria": [
+        "Model accepts (B, 3, H, W) input",
+        "Model outputs (B, 3, H, W) same size",
+        "Forward pass completes without errors",
+        "Model has ~1-5M parameters",
+        "Output uses sigmoid activation [0,1]"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Test Model Architecture",
+      "description": "Create unit test for model forward pass with dummy input. Verify input/output shapes match. Print model summary with parameter count.",
+      "priority": "medium",
+      "status": "pending",
+      "dependencies": [9],
+      "estimated_hours": 1,
+      "category": "model",
+      "acceptance_criteria": [
+        "Forward pass works with sample input",
+        "Output shape matches input shape",
+        "No dimension errors",
+        "Parameter count reasonable (<10M)"
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Implement Training Loop",
+      "description": "Create train.py with training loop: load data, initialize model, define MSE loss and Adam optimizer, implement epoch loop with batch processing, track training loss, implement validation loop, save checkpoints.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [6, 7, 9],
+      "estimated_hours": 6,
+      "category": "training",
+      "acceptance_criteria": [
+        "Training loop runs without errors",
+        "Loss decreases over epochs",
+        "Validation runs after each epoch",
+        "Best model saved based on val loss",
+        "Training can resume from checkpoint"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Implement Multi-Level Noise Training",
+      "description": "Modify training to randomly sample noise level from [0.1, 0.3, 0.6, 1.0] for each batch. Ensure model sees all noise levels during training.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [11],
+      "estimated_hours": 2,
+      "category": "training",
+      "acceptance_criteria": [
+        "All 4 noise levels used during training",
+        "Noise level distribution approximately uniform",
+        "Training stable across noise levels"
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Implement Validation Across All Noise Levels",
+      "description": "Modify validation to test model on all 4 noise levels separately. Compute per-noise-level metrics. Ensure equal cat/dog samples in validation.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [11],
+      "estimated_hours": 3,
+      "category": "training",
+      "acceptance_criteria": [
+        "Validation runs on all 4 noise levels",
+        "Separate loss reported for each level",
+        "Equal cat/dog samples validated",
+        "Validation completes in reasonable time"
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Implement Training History Logging",
+      "description": "Track and save training/validation loss per epoch, per-noise-level performance, and training time. Save to JSON file in training_results/.",
+      "priority": "medium",
+      "status": "pending",
+      "dependencies": [11, 13],
+      "estimated_hours": 1.5,
+      "category": "training",
+      "acceptance_criteria": [
+        "History saved after training",
+        "Contains train/val loss per epoch",
+        "Contains per-noise-level metrics",
+        "JSON format is valid and readable"
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Implement Early Stopping",
+      "description": "Add early stopping logic based on validation loss plateau. Stop training if validation loss doesn't improve for N epochs (e.g., 10).",
+      "priority": "low",
+      "status": "pending",
+      "dependencies": [11],
+      "estimated_hours": 1,
+      "category": "training",
+      "acceptance_criteria": [
+        "Training stops when val loss plateaus",
+        "Patience configurable from config",
+        "Best model restored after early stop"
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Run Full Training",
+      "description": "Execute full training run on complete dataset with configured epochs (50-100). Monitor convergence and save best model to models/.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [12, 13, 14],
+      "estimated_hours": 8,
+      "category": "training",
+      "acceptance_criteria": [
+        "Training completes successfully",
+        "Loss converges (train and val decrease)",
+        "Best model saved",
+        "No overfitting (train/val gap < 20%)",
+        "Visual quality improvement evident"
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Implement Loss Curve Visualization",
+      "description": "Create evaluate.py with function to plot training and validation loss over epochs. Save high-quality plot to training_results/loss_curve.png.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [14],
+      "estimated_hours": 2,
+      "category": "evaluation",
+      "acceptance_criteria": [
+        "Plot shows train and val loss",
+        "Clear labels, legend, and title",
+        "Convergence visible on plot",
+        "Saved as high-quality PNG"
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Implement Error Metrics Visualization",
+      "description": "Plot error metrics (MSE, PSNR/SSIM) across epochs or noise levels. Save to training_results/error_metrics.png.",
+      "priority": "medium",
+      "status": "pending",
+      "dependencies": [14],
+      "estimated_hours": 2,
+      "category": "evaluation",
+      "acceptance_criteria": [
+        "Metrics plotted clearly",
+        "Per-noise-level breakdown",
+        "Saved as high-quality PNG"
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Implement Confusion/Performance Matrix",
+      "description": "Create performance matrix showing reconstruction quality (MSE, PSNR) across noise levels and animal categories (cats vs dogs). Visualize as heatmap. Save to training_results/confusion_matrix.png.",
+      "priority": "medium",
+      "status": "pending",
+      "dependencies": [13],
+      "estimated_hours": 2,
+      "category": "evaluation",
+      "acceptance_criteria": [
+        "Matrix shows per-noise-level, per-category performance",
+        "Color-coded heatmap",
+        "Clear labels and legend",
+        "Saved as high-quality PNG"
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Generate Sample Denoised Outputs",
+      "description": "For validation set, generate sample denoised images at each of 4 noise levels. Create side-by-side comparison (original, noisy, denoised). Save to training_results/.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [16],
+      "estimated_hours": 3,
+      "category": "evaluation",
+      "acceptance_criteria": [
+        "Samples show original, noisy, denoised",
+        "Clear visual improvement evident",
+        "One sample per noise level minimum",
+        "Equal cat/dog samples shown"
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Set Up UI Framework (Gradio)",
+      "description": "Install Gradio and create basic UI scaffold in src/ui.py. Verify the framework launches and can display images.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [2],
+      "estimated_hours": 1,
+      "category": "ui",
+      "acceptance_criteria": [
+        "Framework launches successfully",
+        "Can display images",
+        "Can accept user inputs"
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Implement Image Upload Functionality",
+      "description": "Create UI component for uploading images. Validate file format (JPEG, PNG, BMP). Display uploaded image preview. Handle errors gracefully.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [21],
+      "estimated_hours": 2,
+      "category": "ui",
+      "acceptance_criteria": [
+        "Can upload common image formats",
+        "Preview displayed correctly",
+        "Invalid formats show error message",
+        "No crashes on invalid input"
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Implement Noise Level Slider",
+      "description": "Create slider control for noise level selection (0.0 to 1.0). Display current value. Update value in real-time.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [21],
+      "estimated_hours": 1,
+      "category": "ui",
+      "acceptance_criteria": [
+        "Slider range is 0.0 to 1.0",
+        "Current value displayed",
+        "Smooth sliding interaction"
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Implement Model Loading in UI",
+      "description": "Load trained model from models/ folder when UI launches. Handle model loading errors. Display loading status.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [21, 16],
+      "estimated_hours": 2,
+      "category": "ui",
+      "acceptance_criteria": [
+        "Model loads on UI startup",
+        "Model ready for inference",
+        "Clear error if model missing",
+        "Loading time < 5 seconds"
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Implement Denoising Inference in UI",
+      "description": "Create denoise button that: applies selected noise to uploaded image, runs model inference, returns denoised output. Show processing indicator during inference.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [22, 23, 24],
+      "estimated_hours": 3,
+      "category": "ui",
+      "acceptance_criteria": [
+        "Denoise button triggers inference",
+        "Noise applied at selected level",
+        "Model output generated",
+        "Inference completes in < 5 seconds",
+        "Processing indicator shown"
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Implement Results Display",
+      "description": "Display three images side-by-side: original clean image, noisy image, denoised output. Use clear labels for each.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [25],
+      "estimated_hours": 2,
+      "category": "ui",
+      "acceptance_criteria": [
+        "All three images displayed clearly",
+        "Labels distinguish each image",
+        "Images aligned for easy comparison",
+        "Proper aspect ratio maintained"
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Implement Save Results Functionality",
+      "description": "Save comparison image (original, noisy, denoised) to custom_predictions_result/ folder with timestamp and noise level in filename.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [26],
+      "estimated_hours": 2,
+      "category": "ui",
+      "acceptance_criteria": [
+        "Save creates comparison image",
+        "Saved to custom_predictions_result/",
+        "Filename includes timestamp and noise level",
+        "Confirmation shown to user",
+        "Folder created if doesn't exist"
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Add UI Error Handling",
+      "description": "Implement comprehensive error handling: no image uploaded, model inference errors, invalid image dimensions, out of memory. Display user-friendly error messages.",
+      "priority": "medium",
+      "status": "pending",
+      "dependencies": [27],
+      "estimated_hours": 2,
+      "category": "ui",
+      "acceptance_criteria": [
+        "All edge cases handled",
+        "No uncaught exceptions",
+        "Clear error messages displayed",
+        "UI doesn't crash on errors"
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Create Main Entry Point",
+      "description": "Create main.py with argument parsing for: --train (train model), --evaluate (run evaluation), --ui (launch UI).",
+      "priority": "medium",
+      "status": "pending",
+      "dependencies": [16, 20, 27],
+      "estimated_hours": 2,
+      "category": "setup",
+      "acceptance_criteria": [
+        "python main.py --train works",
+        "python main.py --evaluate works",
+        "python main.py --ui works",
+        "Clear help message with --help"
+      ]
+    },
+    {
+      "id": 30,
+      "title": "End-to-End Testing",
+      "description": "Test complete workflow: dataset setup, training, evaluation visualization, UI usage with custom images. Verify all outputs generated correctly.",
+      "priority": "high",
+      "status": "pending",
+      "dependencies": [29],
+      "estimated_hours": 4,
+      "category": "testing",
+      "acceptance_criteria": [
+        "Full workflow completes successfully",
+        "All expected outputs generated",
+        "Works on CPU and GPU",
+        "No critical bugs found"
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "name": "Project Setup Complete",
+      "description": "Environment ready, dependencies installed, project structure created",
+      "tasks": [1, 2, 3],
+      "target_week": 1
+    },
+    {
+      "name": "Data Pipeline Functional",
+      "description": "Dataset loaded, preprocessing works, noise module tested",
+      "tasks": [4, 5, 6, 7, 8],
+      "target_week": 1
+    },
+    {
+      "name": "Model Architecture Complete",
+      "description": "Autoencoder implemented and tested",
+      "tasks": [9, 10],
+      "target_week": 1
+    },
+    {
+      "name": "Training Infrastructure Ready",
+      "description": "Training loop works, multi-level noise training implemented",
+      "tasks": [11, 12, 13, 14, 15],
+      "target_week": 2
+    },
+    {
+      "name": "Model Trained",
+      "description": "Full training completed, model converged and saved",
+      "tasks": [16],
+      "target_week": 2
+    },
+    {
+      "name": "Evaluation Complete",
+      "description": "All visualizations generated, sample outputs created",
+      "tasks": [17, 18, 19, 20],
+      "target_week": 2
+    },
+    {
+      "name": "UI Functional",
+      "description": "Interactive UI works for custom image denoising",
+      "tasks": [21, 22, 23, 24, 25, 26, 27, 28],
+      "target_week": 3
+    },
+    {
+      "name": "Project Complete",
+      "description": "Testing done, main entry point ready",
+      "tasks": [29, 30],
+      "target_week": 4
+    }
+  ],
+  "task_summary": {
+    "total_tasks": 30,
+    "by_category": {
+      "setup": 4,
+      "data": 5,
+      "model": 2,
+      "training": 6,
+      "evaluation": 4,
+      "ui": 8,
+      "testing": 1
+    },
+    "by_priority": {
+      "high": 21,
+      "medium": 7,
+      "low": 2
+    }
+  }
+}

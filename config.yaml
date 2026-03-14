@@ -1,0 +1,50 @@
+# Progressive UNet Denoising Autoencoder Configuration
+
+# ── Data ─────────────────────────────────────────────────────────────────────
+data:
+  source_path: "C:/AIDevelopmentCourse/L-40/L-39-CatsAndDogsNeuralNet/data/oxford-iiit-pet"
+  data_dir: "data/oxford-iiit-pet"
+  image_size: 128          # Resize images to this square size
+  val_split: 0.2           # Fraction of data used for validation
+  num_workers: 4           # DataLoader worker processes
+
+# ── Noise ─────────────────────────────────────────────────────────────────────
+noise:
+  levels: [0.1, 0.3, 0.6, 1.0]   # Noise sigma values used during training/eval
+  clamp_output: true               # Clamp noisy images to [0, 1]
+
+# ── Model ─────────────────────────────────────────────────────────────────────
+model:
+  in_channels: 3
+  base_channels: 32
+  embed_dim: 128
+  channel_mults: [1, 2, 4]
+
+# ── Training ──────────────────────────────────────────────────────────────────
+training:
+  epochs: 100
+  batch_size: 32
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  l1_weight: 1.0
+  ssim_weight: 0.2
+  checkpoint_dir: "models"
+  best_model_name: "best_model.pth"
+  last_model_name: "last_model.pth"
+
+# ── Early Stopping ────────────────────────────────────────────────────────────
+early_stopping:
+  enabled: true
+  patience: 15             # Stop if no improvement for this many epochs
+  min_delta: 0.0001        # Minimum improvement to count as improvement
+
+# ── Evaluation ────────────────────────────────────────────────────────────────
+evaluation:
+  results_dir: "training_results"
+  num_sample_images: 4     # Number of sample images per noise level
+
+# ── UI ────────────────────────────────────────────────────────────────────────
+ui:
+  predictions_dir: "custom_predictions_result"
+  server_port: 7861
+  share: false
